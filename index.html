@@ -191,7 +191,7 @@ var sameEv=function(x,y){return!!x&&!!y&&(x===y||x.indexOf(y)>-1||y.indexOf(x)>-
 var rec=function(opp,my,op,ev,dt){return{opp:nm(opp),my:String(my==null?"":my).trim(),op:String(op==null?"":op).trim(),ev:nm(ev),dt:nm(dt)}};
 t.results.forEach(function(m){seen.push(rec(m.b,m.sa,m.sb,m.ev,m.dt))});
 var add=function(d,r){for(var k=0;k<seen.length;k++){var o=seen[k];if(o.opp===r.opp&&o.my===r.my&&o.op===r.op&&(sameEv(o.ev,r.ev)||(o.dt&&o.dt===r.dt)))return}seen.push(r);d.v=1;d.i=cnt++;items.push(d)};
-var mk2=function(m,q,sw,st,from,evn,dt,det){var g=function(a,c){return sw?m[c]:m[a]};return{q:q,det:det,from:from,ts:m.ts||0,f:m.f?1:0,bo:m.bo||"",ev:evn,a:g("a","b"),b:g("b","a"),sa:g("sa","sb"),sb:g("sb","sa"),ac:g("ac","bc"),bc:g("bc","ac"),lap:q+(sw?".lb":".la"),lbp:q+(sw?".la":".lb"),st:st,dt:dt,tm:m.tm||""}};
+var mk2=function(m,q,sw,st,from,evn,dt,det){var g=function(a,c){return sw?m[c]:m[a]};return{q:q,det:det,from:from,ts:mkey(m)||m.ts||0,k:mkey(m),f:m.f?1:0,bo:m.bo||"",ev:evn,a:g("a","b"),b:g("b","a"),sa:g("sa","sb"),sb:g("sb","sa"),ac:g("ac","bc"),bc:g("bc","ac"),lap:q+(sw?".lb":".la"),lbp:q+(sw?".la":".lb"),st:st,dt:dt,tm:m.tm||""}};
 DATA.teams.forEach(function(u,ui){if(u===t)return;(u.results||[]).forEach(function(m,j){if(!isT(m.b)||isT(m.a))return;add(mk2(m,"teams."+ui+".results."+j,1,INV(m.st),"la page de "+u.n,m.ev,m.dt,1),rec(m.a,m.sb,m.sa,m.ev,m.dt))})});
 DATA.cal.forEach(function(ev,ei){var z=ev[4];if(!z)return;
 var tryM=function(m,q,det,rn){if(!m)return;var A=isT(m.a),B=isT(m.b);if(A===B)return;var x=pn(m.sa),y=pn(m.sb);if(x===null||y===null||x===y)return;var sw=B,my=sw?y:x,op=sw?x:y,evn=(m.ev&&nm(m.ev)!=="événement")?m.ev:ev[1]+(rn?" · "+rn:""),dt=m.dt||ev[2]||"";add(mk2(m,q,sw,my>op?"Victoire":"Défaite","le tournoi "+ev[1],evn,dt,det),rec(sw?m.a:m.b,my,op,evn,dt))};
@@ -208,9 +208,10 @@ var tryM=function(m,q,det,rn){if(!m)return;var A=isT(m.a),B=isT(m.b);if(A===B||p
 (z.ms||[]).forEach(function(m,j){tryM(m,"cal."+ei+".4.ms."+j,1)});
 (z.br||[]).forEach(function(r,ri){(r.bm||[]).forEach(function(m,j){tryM(m,"cal."+ei+".4.br."+ri+".bm."+j,0,r.n)})})});
 return items}
-function mlist(b,t,mk){var h="",e=function(v){return esc(v==null?"":v)},items=t[mk].map(function(m,j){return{m:m,q:b+"."+mk+"."+j,i:j,v:0,ts:m.ts||0}});
+function mkey(m){var re=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,s=String(m.dt||"").trim(),t=String(m.tm||"").trim();if(!re.test(s)&&re.test(String(m.st||"").trim()))s=String(m.st).trim();var a=re.exec(s);if(!a)return 0;var h=0,n=0,q=/(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(t);if(q){h=+q[1];n=+(q[2]||0);if(/pm/i.test(t)&&h<12)h+=12;if(/am/i.test(t)&&h===12)h=0}return new Date(+a[3],+a[2]-1,+a[1],h,n).getTime()}
+function mlist(b,t,mk){var h="",e=function(v){return esc(v==null?"":v)},items=t[mk].map(function(m,j){return{m:m,q:b+"."+mk+"."+j,i:j,v:0,ts:mkey(m)||m.ts||0,k:mkey(m)}});
 if(mk==="results"){VR(t).forEach(function(d){items.push(d)});
-items.sort(function(x,y){if(x.ts||y.ts){if(x.ts!==y.ts)return y.ts-x.ts}return x.i-y.i})}else if(mk==="matches"){VC(t).forEach(function(d){items.push(d)})}
+items.sort(function(x,y){if(x.ts||y.ts){if(x.ts!==y.ts)return y.ts-x.ts}return x.i-y.i})}else if(mk==="matches"){VC(t).forEach(function(d){items.push(d)});items.sort(function(x,y){var a=x.k||1e18,c=y.k||1e18;return a!==c?a-c:(x.i||0)-(y.i||0)})}else if(mk==="ms"){items.sort(function(x,y){var a=x.k||x.ts,c=y.k||y.ts;return a!==c?c-a:(x.i||0)-(y.i||0)})}
 items.forEach(function(it){var m=it.m,q=it.q;
 if(it.v){var c=it.st==="Victoire"?" w":it.st==="Défaite"?" l":"";
 h+='<div class="m"><div><b>'+e(it.bo)+'</b><small>'+e(it.ev)+'</small></div><div class="vs"><span>'+e(it.a)+' '+LGR(it.lap,it.a,it.ac)+'</span>'+((!it.sa&&!it.sb)?'vs':e(it.sa)+' - '+e(it.sb))+'<span>'+LGR(it.lbp,it.b,it.bc)+' '+e(it.b)+'</span></div><div class="d'+c+'"><b>'+e(it.st)+'</b><br>'+e(it.dt)+'<br>'+e(it.tm)+(it.det?'<br><button class="pb" data-m="'+it.q+'">Détails →</button>':'')+(ED?'<br><small class="ed2">Ajouté depuis '+e(it.from)+'</small>':'')+'</div></div>';return}
