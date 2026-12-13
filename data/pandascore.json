@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T22:03:51.682Z",
+ "updated": "2026-12-13T22:50:10.944Z",
  "source": "PandaScore",
  "leagues": {
   "cod-mw-monster-launch-invitational": 50,
@@ -461,9 +461,9 @@
    "bo": "BO5",
    "a": "Toronto KOI",
    "b": "Paris Gentle Mates",
-   "sa": "0",
+   "sa": "1",
    "sb": "0",
-   "status": "not_started",
+   "status": "running",
    "winner": "",
    "at": "2026-12-13T22:20:00Z",
    "league": "cod-mw-call-of-duty-league"
