@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T04:49:28.041Z",
+ "updated": "2026-12-13T19:35:22.710Z",
  "source": "PandaScore",
  "leagues": {
   "cod-mw-monster-launch-invitational": 50,
@@ -433,9 +433,9 @@
    "bo": "BO5",
    "a": "OpTic Texas",
    "b": "Paris Gentle Mates",
-   "sa": "0",
-   "sb": "0",
-   "status": "not_started",
+   "sa": "1",
+   "sb": "1",
+   "status": "running",
    "winner": "",
    "at": "2026-12-13T19:00:00Z",
    "league": "cod-mw-call-of-duty-league"
