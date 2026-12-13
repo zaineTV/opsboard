@@ -113,6 +113,7 @@ h2.oldh{font-size:18px;color:var(--mu);margin:30px 0 14px}
 .soon{padding:90px 20px;font-size:clamp(28px,6vw,52px);font-weight:900;letter-spacing:.14em;color:var(--mu);border:1px dashed var(--line);border-radius:22px}
 .psh{margin:22px 0 6px;color:var(--mu);font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em}
 .bst{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:8px 0 14px}.bst button{padding:20px 10px;border-radius:8px;background:var(--bg3);font-weight:600;font-size:16px;text-align:center;transition:filter .15s}.bst button:hover{filter:brightness(1.15)}
+.dgh{margin:20px 0 4px;font-size:14px;color:var(--mu);font-weight:700;letter-spacing:.03em}
 </style></head><body>
 <div class="app"><aside id="side"></aside><main>
 <header class="top"><span class="brand">OPSBOARD</span><nav id="nav"></nav><label class="search"><span aria-hidden="true">⌕</span><input id="q" placeholder="Chercher une équipe…" aria-label="Chercher une équipe"></label><span id="bar" class="row" style="margin:0"></span></header>
@@ -210,10 +211,12 @@ var tryM=function(m,q,det,rn){if(!m)return;var A=isT(m.a),B=isT(m.b);if(A===B||p
 (z.br||[]).forEach(function(r,ri){(r.bm||[]).forEach(function(m,j){tryM(m,"cal."+ei+".4.br."+ri+".bm."+j,0,r.n)})})});
 return items}
 function mkey(m){var re=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/,s=String(m.dt||"").trim(),t=String(m.tm||"").trim();if(!re.test(s)&&re.test(String(m.st||"").trim()))s=String(m.st).trim();var a=re.exec(s);if(!a)return 0;var h=0,n=0,q=/(\d{1,2})\s*[:hH]\s*(\d{2})?/.exec(t);if(q){h=+q[1];n=+(q[2]||0);if(/pm/i.test(t)&&h<12)h+=12;if(/am/i.test(t)&&h===12)h=0}return new Date(+a[3],+a[2]-1,+a[1],h,n).getTime()}
+function mplayed(m){var s=String(m.st||"").trim().toLowerCase();if(s==="victoire"||s==="défaite"||s==="terminé")return true;if(/^(à venir|en cours|reporté|annulé)$/.test(s))return false;var x=pn(m.sa),y=pn(m.sb);return x!==null&&y!==null&&x!==y}
+function dlab(d){var a=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(d||"");if(!a)return"Sans date";var s=new Date(+a[3],+a[2]-1,+a[1]).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});return s.charAt(0).toUpperCase()+s.slice(1)}
 function mlist(b,t,mk){var h="",e=function(v){return esc(v==null?"":v)},items=t[mk].map(function(m,j){return{m:m,q:b+"."+mk+"."+j,i:j,v:0,ts:mkey(m)||m.ts||0,k:mkey(m)}});
 if(mk==="results"){VR(t).forEach(function(d){items.push(d)});
-items.sort(function(x,y){if(x.ts||y.ts){if(x.ts!==y.ts)return y.ts-x.ts}return x.i-y.i})}else if(mk==="matches"){VC(t).forEach(function(d){items.push(d)});items.sort(function(x,y){var a=x.k||1e18,c=y.k||1e18;return a!==c?a-c:(x.i||0)-(y.i||0)})}else if(mk==="ms"){items.sort(function(x,y){var a=x.k||x.ts,c=y.k||y.ts;return a!==c?c-a:(x.i||0)-(y.i||0)})}
-items.forEach(function(it){var m=it.m,q=it.q;
+items.sort(function(x,y){if(x.ts||y.ts){if(x.ts!==y.ts)return y.ts-x.ts}return x.i-y.i})}else if(mk==="matches"){VC(t).forEach(function(d){items.push(d)});items.sort(function(x,y){var a=x.k||1e18,c=y.k||1e18;return a!==c?a-c:(x.i||0)-(y.i||0)})}else if(mk==="ms"){items.forEach(function(it){it.pl=mplayed(it.m);it.g=it.pl?"d"+mday(it.m):"up"});items.sort(function(x,y){if(x.pl!==y.pl)return x.pl?1:-1;if(!x.pl){var a=x.k||1e18,c=y.k||1e18;return a!==c?a-c:(x.i||0)-(y.i||0)}var a2=x.k||x.ts,c2=y.k||y.ts;return a2!==c2?c2-a2:(x.i||0)-(y.i||0)})}
+var lg=null;items.forEach(function(it){var m=it.m,q=it.q;if(mk==="ms"&&it.g!==lg){lg=it.g;h+='<h3 class="dgh">'+(it.g==="up"?"À venir":esc(dlab(it.g.slice(1))))+'</h3>'}
 if(it.v){var c=it.st==="Victoire"?" w":it.st==="Défaite"?" l":"";
 h+='<div class="m"><div><b>'+e(it.bo)+'</b><small>'+e(it.ev)+'</small></div><div class="vs"><span>'+e(it.a)+' '+LGR(it.lap,it.a,it.ac)+'</span>'+((!it.sa&&!it.sb)?'vs':e(it.sa)+' - '+e(it.sb))+'<span>'+LGR(it.lbp,it.b,it.bc)+' '+e(it.b)+'</span></div><div class="d'+c+'"><b>'+e(it.st)+'</b><br>'+e(it.dt)+'<br>'+e(it.tm)+(it.det?'<br><button class="pb" data-m="'+it.q+'">Détails →</button>':'')+(ED?'<br><small class="ed2">Ajouté depuis '+e(it.from)+'</small>':'')+'</div></div>';return}
 var c=m.st==="Victoire"?" w":m.st==="Défaite"?" l":"";
