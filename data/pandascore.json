@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T19:35:22.710Z",
+ "updated": "2026-12-13T20:30:39.522Z",
  "source": "PandaScore",
  "leagues": {
   "cod-mw-monster-launch-invitational": 50,
@@ -434,9 +434,9 @@
    "a": "OpTic Texas",
    "b": "Paris Gentle Mates",
    "sa": "1",
-   "sb": "1",
-   "status": "running",
-   "winner": "",
+   "sb": "3",
+   "status": "finished",
+   "winner": "Paris Gentle Mates",
    "at": "2026-12-13T19:00:00Z",
    "league": "cod-mw-call-of-duty-league"
   },
@@ -447,9 +447,9 @@
    "bo": "BO5",
    "a": "FaZe Vegas",
    "b": "Toronto KOI",
-   "sa": "0",
+   "sa": "1",
    "sb": "0",
-   "status": "not_started",
+   "status": "running",
    "winner": "",
    "at": "2026-12-13T20:30:00Z",
    "league": "cod-mw-call-of-duty-league"
@@ -459,9 +459,9 @@
    "ev": "Kickoff Classic 2027",
    "tn": "Playoffs",
    "bo": "BO5",
-   "a": "À déterminer",
+   "a": "Paris Gentle Mates",
    "b": "À déterminer",
-   "sa": "",
+   "sa": "0",
    "sb": "",
    "status": "not_started",
    "winner": "",
