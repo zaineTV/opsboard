@@ -1,5 +1,5 @@
 {
- "updated": "2026-12-13T22:55:17.760Z",
+ "updated": "2026-12-13T23:13:33.515Z",
  "source": "PandaScore",
  "leagues": {
   "cod-mw-monster-launch-invitational": 50,
@@ -462,7 +462,7 @@
    "a": "Toronto KOI",
    "b": "Paris Gentle Mates",
    "sa": "2",
-   "sb": "0",
+   "sb": "1",
    "status": "running",
    "winner": "",
    "at": "2026-12-13T22:20:00Z",
