@@ -7,23 +7,30 @@ permissions:
   contents: write
 concurrency:
   group: pandascore
-  cancel-in-progress: true
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
+    timeout-minutes: 6
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - name: Récupérer les matchs
-        run: node scripts/pandascore-sync.mjs
+      - name: Récupérer les matchs (toutes les minutes pendant 5 minutes)
         env:
           PANDASCORE_TOKEN: ${{ secrets.PANDASCORE_TOKEN }}
           LEAGUE_SLUGS: ${{ vars.LEAGUE_SLUGS }}
-      - name: Enregistrer si changement
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/pandascore.json
-          git diff --staged --quiet || (git commit -m "Mise à jour PandaScore" && git push)
+          for i in 1 2 3 4 5; do
+            node scripts/pandascore-sync.mjs || { echo "Erreur PandaScore"; [ "$i" = "1" ] && exit 1; }
+            git add data/pandascore.json
+            if ! git diff --staged --quiet; then
+              git commit -q -m "Mise à jour PandaScore"
+              git pull --rebase -q && git push -q || echo "Envoi différé"
+            fi
+            [ "$i" -lt 5 ] && sleep 55
+          done
+          exit 0
