@@ -6,7 +6,13 @@ const TOKEN = process.env.PANDASCORE_TOKEN;
 if (!TOKEN) { console.error("PANDASCORE_TOKEN manquant (Settings > Secrets and variables > Actions)."); process.exit(1); }
 
 const BASE = "https://api.pandascore.co/codmw";
-const SLUGS = (process.env.LEAGUE_SLUGS || "cod-mw-call-of-duty-league").split(",").map(s => s.trim()).filter(Boolean);
+// LEAGUE_SLUGS (facultatif) : liste exacte de ligues à garder, séparées par des virgules.
+// Sans cette variable, on garde toutes les compétitions Call of Duty "cod-mw-*" (ligue, Majors, Launch Invitational…) sauf Challengers.
+const SLUGS = (process.env.LEAGUE_SLUGS || "").split(",").map(s => s.trim()).filter(Boolean);
+const keep = m => {
+  const s = (m.league && m.league.slug) || "";
+  return SLUGS.length ? SLUGS.includes(s) : s.startsWith("cod-mw-") && !/challenger|academy|amateur/.test(s);
+};
 const DAYS_BACK = Number(process.env.DAYS_BACK || 120);
 const DAYS_AHEAD = Number(process.env.DAYS_AHEAD || 300);
 const OUT = "data/pandascore.json";
@@ -46,7 +52,7 @@ function norm(m) {
   };
 }
 
-const matches = raw.filter(m => !SLUGS.length || SLUGS.includes(m.league && m.league.slug)).map(norm)
+const matches = raw.filter(keep).map(norm)
   .sort((x, y) => String(x.at).localeCompare(String(y.at)));
 
 let updated = new Date().toISOString();
